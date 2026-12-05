@@ -26,6 +26,7 @@ lint ledger in [architecture/13-testing.md](architecture/13-testing.md) says so.
 | 15 | [architecture/13-testing.md](architecture/13-testing.md) | Levels, fixtures, calibration harness |
 | 16 | [architecture/14-packaging.md](architecture/14-packaging.md) | Artefacts, compatibility matrix, permissions |
 | 17 | [architecture/15-roadmap.md](architecture/15-roadmap.md) | Milestones, exit criteria, deferrals |
+| — | [tracker/STATUS.md](tracker/STATUS.md) | **Project status, tickets, bugs, implemented work, and run evidence. Start here for where things stand** |
 | — | [REVIEW-2026-08.md](REVIEW-2026-08.md) | **The M0 gate — what must be settled before the first line of code** |
 | — | [REVIEW-2026-10.md](REVIEW-2026-10.md) | **The October register — the H-gates on resolution, completeness, boundaries, and exit criteria** |
 | — | [VERIFY.md](VERIFY.md) | **Assumptions that must be confirmed against a live install** |
