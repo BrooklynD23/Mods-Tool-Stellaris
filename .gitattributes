@@ -1,3 +1,8 @@
+# Store text files with LF in the repository and check them out with the platform's own
+# line endings. This repo is shared by a Windows checkout and WSL (the same folder on
+# /mnt/e), so without this each side flags the other's line endings as changes.
+* text=auto
+
 # Golden files are byte-exact renderer output (LF). Without this, a Windows checkout with
 # core.autocrlf=true turns them into CRLF and the golden tests fail.
 crates/smd-report/tests/golden/* text eol=lf
