@@ -50,12 +50,28 @@ git push origin --delete <throwaway-branch>
 CI runs on `windows-latest` and `ubuntu-latest`. A CI pass is evidence that the tests pass
 there. It is not a run against a real Stellaris install (see RUNS.md).
 
-## Windows native run (blocked, TKT-003)
+## Native Windows build and run
 
-On the owner's Windows machine, `tools/windows/ModDoctor.cmd` (menu option 10 runs Setup)
-installs Rust and the VS C++ Build Tools. That needs the owner's approval and admin rights.
-Once installed, `smd locate` and `smd scan` run against the real install. Record each run
-in RUNS.md.
+Rust and the VS 2022 Build Tools are installed on the owner's machine (TKT-003). From WSL,
+drive the Windows toolchain through PowerShell, with the script on stdin so the space in
+the repo path needs no quoting. Use a Windows-side target folder so it does not mix with
+the Linux build.
+
+```bash
+cd /mnt/c && powershell.exe -NoProfile -NonInteractive -Command - <<'PS'
+Set-Location 'E:\Programming\Github Repo\Mods-Tool-Stellaris'
+$env:CARGO_TARGET_DIR = Join-Path $env:LOCALAPPDATA 'smd-target'
+& "$env:USERPROFILE\.cargo\bin\cargo.exe" build --release -p smd-cli --bin smd
+$smd = Join-Path $env:CARGO_TARGET_DIR 'release\smd.exe'
+& $smd locate --format md
+& $smd scan --format md
+PS
+```
+
+With no path flags, `smd` finds everything itself; that is the run to record. PowerShell
+5.1's `>` re-encodes the tool's UTF-8 output as UTF-16 and mangles non-ASCII names. Convert
+with `iconv -f UTF-16 -t UTF-8`, or use `tools/windows/ModDoctor.ps1`, which sets a UTF-8
+console.
 
 ## Dry-run scratch copy
 
