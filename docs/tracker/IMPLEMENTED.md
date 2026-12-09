@@ -26,6 +26,7 @@ Verification columns mean:
 | IMPL-014 | Locate fixtures and tests written the way Steam writes Windows paths; OS temp dir in tests | M1 | `fbf4173`, `0b87e4c`, `7f1d8c2` | No | Pass in PR #5 | — | Tests run on both platforms in CI |
 | IMPL-015 | Project tracker (`docs/tracker/`) and consistency check | — | commit on this branch (see git log) | No | — | — | Checked by `tools/tracker/check.py` |
 | IMPL-016 | Line-ending policy: `* text=auto` in `.gitattributes` (DEC-008) | — | commit on this branch (see git log) | No | — | — | Restored the 109 affected files (BUG-001); `git status` clean |
+| IMPL-017 | Windows paths built with one separator style (`smd_fs::native_separators`), applied to registry values, profile templates, vdf libraries, GOG and Xbox paths | M1 | commit on this branch (see git log) | No | Not run on this branch | RUN-011 | Fixes BUG-009. User-given flags are kept as typed |
 
 ## Not implemented yet
 

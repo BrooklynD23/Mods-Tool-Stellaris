@@ -47,7 +47,8 @@ Ordered by value. Each has a ticket.
 6. **H50 and H6** (TKT-010, TKT-011).
 7. **H22 and the Windows walk tests** (TKT-008, TKT-009). These can now be checked on the
    owner's machine as well as in CI.
-8. **One path separator style in output** (TKT-034, BUG-009).
+8. **Make the CLI argument test independent of the host** (TKT-035, BUG-010). It fails on
+   any Windows machine with Steam installed.
 
 ## Working rules
 

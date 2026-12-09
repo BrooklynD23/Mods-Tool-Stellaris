@@ -40,6 +40,7 @@ VERIFY.md asks for a checksum on every observed record; it is not recorded yet (
 | RUN-008 | 2026-12-08 | `smd.exe locate --format md`, **no path flags** | Windows | Pass | Exit 0. Found Steam through the registry (`D:\Steam`), the game dir, the OneDrive-redirected user dir, the workshop dir, and v4.6.1. 226 mods. Paths display with mixed separators (BUG-009). |
 | RUN-009 | 2026-12-08 | `smd.exe scan --format md`, **no path flags** | Windows | Pass | Exit 0, 45.7 s. 227 mods (71 active), 84,492 files, **2,432 same-path findings**. Every Windows path resolves, so BUG-002 is WSL-only. No duplicate keys, so BUG-004 does not reproduce. 7 mods unread: 6 are inactive; 1 is **active** and missing from disk (`3723865830`, Archaeology Story Pack 4.5), so this run's "incomplete" banner is correct. No version warning for 4.6.1 (BUG-007). |
 | RUN-010 | 2026-12-08 | Spot check of the first RUN-009 finding (`common/ai_espionage/spynetworks/00_base_strategies.txt`) | Windows | Pass | Same participants and spans as RUN-005 (2,800 vanilla, 4,261 winner). |
+| RUN-011 | 2026-12-08 | Native `smd.exe locate` and `scan` after the BUG-009 fix, no path flags | Windows | Pass | Both exit 0. Every located path uses `\` only. Scan unchanged: 84,492 files, 2,432 findings (7.2 s with a warm file cache). |
 
 ### Reproduce RUN-004
 

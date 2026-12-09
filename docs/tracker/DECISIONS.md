@@ -13,6 +13,7 @@ lives in the second table until it is.
 | DEC-004 | Model routing: Opus orchestrates and reviews, Sonnet implements, Haiku (medium) runs test scripts, Haiku does read-only exploration. | 2026-10-29 | `../../../CLAUDE.md` (owner instruction) | Set `model` explicitly on every agent |
 | DEC-005 | The repository is public, so Actions minutes are free. | 2026-10 | handoff, repo visibility | Do not commit secrets or the owner's real playset data. Personal account names and paths are redacted in tracker files |
 | DEC-008 | Line-ending policy: `* text=auto`. Files are stored with LF and checked out with the platform's own line endings. | 2026-12-05 | Owner approved (session) | Git status is clean on Windows and WSL. The `.bat`/`.cmd` and golden-file rules still apply |
+| DEC-011 | Exception to DEC-002: the twelve probe mods in `tools/probe-mods/` may be written into the owner's Stellaris mod folder. Nothing else may be written, and the game install stays read-only. | 2026-12-08 | Owner approved (session) | Probes installed into the user dir's `mod/`. P4's vanilla blocks live only in that installed copy, never in the repo (Paradox content, public repo) |
 
 ## Open
 

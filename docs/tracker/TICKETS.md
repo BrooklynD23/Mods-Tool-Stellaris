@@ -21,14 +21,14 @@ gate the work comes from. Milestones follow `docs/architecture/15-roadmap.md`.
 | TKT-033 | Open | M1 | Scan banner: "scan incomplete" should only fire for unread mods that are active. Today an inactive unread mod sets it | BUG-008; RUN-004 | — |
 | TKT-013 | Open | M1 | Triage real-playset noise: is the 32 MB cap right for `gfx/` assets; should asset folders be inventory-only; recheck same-path findings for file types the game never loads. Use RUN-009 (2,432 findings) as the baseline | handoff step 5; RUN-009 | — |
 | TKT-018 | Open | M0.5 | H32: performance reference measurement. First number: a full native scan of 84,492 files took 45.7 s (RUN-009). The 1.5 s resolve budget is still unmeasured on its own | `architecture/12-performance.md`; RUN-009 | — |
-| TKT-034 | Open | M1 | Print paths with one separator style (BUG-009) | BUG-009; RUN-008 | — |
+| TKT-035 | Open | M1 | Make `cli_rejects_bad_args` independent of the host: stop discovery from reaching the real registry and Steam install in that test (BUG-010) | BUG-010 | — |
 | TKT-029 | Open | M0.5 | VERIFY § Version: resolve the `supported_version` wildcard shapes by reading the 229 local workshop `descriptor.mod` files (read-only). Local data is available now, so this does not need the owner | `VERIFY.md` § Version; `profiles/stellaris.toml` version comment | — |
 
 ## Blocked on the owner
 
 | ID | Status | Milestone | Title | Blocked by | Source | Closed by |
 | --- | --- | --- | --- | --- | --- | --- |
-| TKT-005 | Blocked | M0.5 | Run the probe mods in game (`tools/probe-mods/README.md`), one isolated playset per probe. Record each in `VERIFY.md` with game version, checksum, launcher version, OS, date. The game is now v4.6.1, so this is unblocked except for the owner's hands | Owner: installing probe mods writes to the mod folder and needs in-game play (DEC-002) | handoff blocker 2 | Every probe row in VERIFY.md has an Observed record |
+| TKT-005 | Blocked | M0.5 | Run the probe mods in game (`tools/probe-mods/README.md`), one isolated playset per probe. Record each in `VERIFY.md` with game version, checksum, launcher version, OS, date. The game is now v4.6.1, so this is unblocked except for the owner's hands | Owner: in-game runs. Probes installed and P4 prepared on 2026-12-08 (DEC-011). P4 needs a non-nomadic empire | handoff blocker 2 | Every probe row in VERIFY.md has an Observed record |
 | TKT-006 | Blocked | M0.5 | H43: dump the `launcher-v2.sqlite` schema, including `knex_migrations`, stamped with the launcher version | Owner, live install | handoff blocker 3 | VERIFY.md H43 Observed record |
 | TKT-007 | Blocked | M0.5 | H48: observe whether `-wal` and `-shm` exist with the launcher open and closed | Owner, live install | handoff blocker 3 | VERIFY.md H48 Observed record |
 | TKT-019 | Blocked | M1 exit | Three real playsets for the M1 exit: one scanned with the launcher open, each with ≥ 20 same-path conflicts checked by hand under `tests/release/` | Owner: two more playsets and the hand checks | handoff blocker 5 | Three RUN rows on real playsets, with the hand checks |
@@ -41,6 +41,7 @@ gate the work comes from. Milestones follow `docs/architecture/15-roadmap.md`.
 
 | ID | Status | Milestone | Title | Closed by |
 | --- | --- | --- | --- | --- |
+| TKT-034 | Done | M1 | Print paths with one separator style (BUG-009) | Paths built with native separators on Windows (IMPL-017); RUN-011. 2026-12-08 |
 | TKT-003 | Done | M1 | Native Windows build and run | Owner ran the setup. Native release build, then `locate` and `scan` with no path flags: RUN-008, RUN-009. 2026-12-08 |
 | TKT-004 | Done | M0.5 | Update Stellaris to ≥ 4.5.2 | Owner updated to v4.6.1 (RUN-007). 2026-12-08 |
 | TKT-025 | Done | M1 | Re-run the real playset scan natively | RUN-009: 2,432 findings on v4.6.1 (RUN-004 had 2,430 on v4.4.6; the game changed in between, so the counts are not directly comparable). 2026-12-08 |
