@@ -29,7 +29,8 @@ impl Run<'_> {
             "PROTON_PREFIX" => path(lib.and_then(proton)),
             _ => None,
         };
-        smd_profiles::expand(template, &var).ok().map(PathBuf::from)
+        // Templates join with `/`; the result is spelled with the host's separator.
+        smd_profiles::expand(template, &var).ok().map(|p| smd_fs::native_separators(p.into()))
     }
 
     pub(crate) fn user_dir(&mut self, flag: Option<&Path>, libs: &[PathBuf]) -> Option<PathBuf> {

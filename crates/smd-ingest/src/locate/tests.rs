@@ -311,3 +311,27 @@ fn a_linked_directory_is_listed_once() {
     push_unique(&mut libs, real);
     assert_eq!(libs, [fx.root.join("link")]);
 }
+
+/// BUG-009: on Windows every located path reads with `\` only, though Steam's registry
+/// value uses `/` and the profile templates join with `/`.
+#[test]
+#[cfg(windows)]
+fn a_windows_host_spells_every_located_path_with_backslashes() {
+    let fx = Fx::new();
+    let fwd = |p: PathBuf| p.display().to_string().replace('\\', "/");
+    fx.file("Steam/steamapps/appmanifest_4242.acf", "\"AppState\" { \"installdir\" \"Gee\" }");
+    for d in ["Steam/steamapps/common/Gee", "Steam/steamapps/workshop/content/4242", "D/Pub/G"] {
+        fx.dir(d);
+    }
+    let mut env = MapEnv::new(Os::Windows);
+    env.registry.push(reg(r"HKCU\Software\Valve\Steam", "SteamPath", &fwd(fx.root.join("Steam"))));
+    let k = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders";
+    env.registry.push(reg(k, "Personal", &fwd(fx.root.join("D"))));
+    let got = locate(&profile(), &Overrides::default(), &env);
+    assert!(got.game_dir.is_some() && got.user_dir.is_some() && !got.workshop_dirs.is_empty());
+    let found = got.game_dir.iter().chain(&got.user_dir).chain(&got.workshop_dirs);
+    let tried = got.candidates.iter().map(|c| &c.path);
+    for p in found.chain(&got.steam_libraries).chain(tried) {
+        assert!(!p.display().to_string().contains('/'), "mixed separators: {}", p.display());
+    }
+}

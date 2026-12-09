@@ -30,7 +30,7 @@ pub use host::{
     DriveRoots, HostEnv, MapEnv, Origin, Os, SystemEnv, documents_dirs, home_dir, steam_roots,
     xdg_data_home,
 };
-pub use hostpath::{same_host_dir, same_host_dir_with};
+pub use hostpath::{native_separators, native_separators_with, same_host_dir, same_host_dir_with};
 pub use limits::WalkLimits;
 pub use normpath::{NormError, NormPath, shipped_name};
 pub use record::{FsDiagnostic, Incomplete, WalkOutcome, WalkRecord, codes};

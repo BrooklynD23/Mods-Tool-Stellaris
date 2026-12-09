@@ -22,8 +22,36 @@
 //!   case-sensitive and `Mods` and `mods` are different directories there.
 //!
 //! Paths that are not valid UTF-8 are compared exactly.
+//!
+//! [`native_separators`] is the one place a host path's *spelling* is changed: on a Windows
+//! host every `/` becomes `\`, so a path built from a registry value (`d:/steam`), a
+//! profile template (`{DOCUMENTS}/<publisher>/..`) and `Path::join` reads with one
+//! separator. Case and every other byte are kept, so identity is unchanged.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
+
+/// `p` with the host's own separator. See the module docs.
+#[must_use]
+pub fn native_separators(p: PathBuf) -> PathBuf {
+    native_separators_with(p, cfg!(windows))
+}
+
+/// [`native_separators`] with the host given (`true`: a Windows host), so the rule can be
+/// exercised on any platform.
+///
+/// Only a Windows host changes anything: there `/` and `\` are the same separator. On
+/// other hosts `\` is an ordinary name character, so nothing is rewritten. A verbatim
+/// `\\?\` path is left alone because there `/` is a name character, and so is a path
+/// that is not valid UTF-8.
+#[must_use]
+pub fn native_separators_with(p: PathBuf, host_is_windows: bool) -> PathBuf {
+    match p.to_str() {
+        Some(s) if host_is_windows && s.contains('/') && !s.starts_with(r"\\?\") => {
+            PathBuf::from(s.replace('/', "\\"))
+        }
+        _ => p,
+    }
+}
 
 /// Whether two absolute host paths name the same directory. See the module docs.
 #[must_use]
@@ -115,6 +143,38 @@ mod tests {
         assert!(same("/home/u/mods/1/", "/home/u//mods/./1"));
         assert!(!same("/home/u/a\\b", "/home/u/a/b"), "backslash is a name char on POSIX");
         assert!(!same("/mntx/d/A", "/mntx/d/a"));
+    }
+
+    /// Compared as text: on Windows `PathBuf` equality ignores the separator.
+    fn spelled(s: &str, host_is_windows: bool) -> String {
+        native_separators_with(PathBuf::from(s), host_is_windows).display().to_string()
+    }
+
+    #[test]
+    fn a_windows_host_spells_paths_with_backslashes_only() {
+        let native = |s: &str| spelled(s, true);
+        let want = r"d:\steam\steamapps\common\Game";
+        assert_eq!(native(r"d:/steam\steamapps/common\Game"), want, "case is kept");
+        let docs = r"C:\Users\a\OneDrive\Documents\Pub\Game";
+        let built = r"C:\Users\a\OneDrive\Documents/Pub/Game";
+        assert_eq!(native(built), docs);
+        assert_eq!(native(r"\\?\C:\a/b"), r"\\?\C:\a/b", "verbatim: `/` is a name char");
+        assert_eq!(native(r"D:\Steam"), r"D:\Steam");
+    }
+
+    #[test]
+    fn other_hosts_keep_the_spelling() {
+        assert_eq!(spelled(r"/home/u/a\b/c", false), r"/home/u/a\b/c");
+        assert_eq!(spelled(r"d:/steam\x", false), r"d:/steam\x");
+    }
+
+    #[test]
+    fn respelling_keeps_identity() {
+        for s in ["d:/steam\\steamapps/common", "C:\\Users/a/Documents", "//srv/share/x"] {
+            let p = PathBuf::from(s);
+            let n = native_separators_with(p.clone(), true);
+            assert!(same_host_dir_with(&p, &n, true), "{s}");
+        }
     }
 
     #[test]

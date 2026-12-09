@@ -9,6 +9,7 @@ use std::path::PathBuf;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
+use crate::hostpath::native_separators;
 use crate::registry::{RegValue, expand_percent_vars, query};
 
 /// The host operating system, as far as discovery cares.
@@ -204,18 +205,21 @@ impl HostEnv for MapEnv {
 
 /// The user's home directory. Windows: `USERPROFILE`, else `HOME` (MSYS shells set `HOME`
 /// to a different folder). Elsewhere: `HOME`, else `USERPROFILE`.
+///
+/// Every path this module returns is spelled with the host's separator
+/// ([`native_separators`]): registry values such as Steam's `d:/steam` arrive with `/`.
 #[must_use]
 pub fn home_dir(env: &dyn HostEnv) -> Option<PathBuf> {
     let (first, second) =
         if env.os() == Os::Windows { ("USERPROFILE", "HOME") } else { ("HOME", "USERPROFILE") };
-    env.var(first).or_else(|| env.var(second)).map(PathBuf::from)
+    env.var(first).or_else(|| env.var(second)).map(|v| native_separators(PathBuf::from(v)))
 }
 
 /// `$XDG_DATA_HOME`, else `~/.local/share`.
 #[must_use]
 pub fn xdg_data_home(env: &dyn HostEnv) -> Option<PathBuf> {
     env.var("XDG_DATA_HOME")
-        .map(PathBuf::from)
+        .map(|v| native_separators(PathBuf::from(v)))
         .or_else(|| home_dir(env).map(|h| h.join(".local").join("share")))
 }
 
@@ -234,7 +238,7 @@ pub fn documents_dirs(env: &dyn HostEnv) -> Vec<(PathBuf, Origin)> {
     if env.os() == Os::Windows {
         let key = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders";
         if let Some(raw) = registry_value(env, key, "Personal") {
-            let p = PathBuf::from(expand_percent_vars(&raw, &|n| env.var(n)));
+            let p = native_separators(PathBuf::from(expand_percent_vars(&raw, &|n| env.var(n))));
             out.push((p, Origin::Registry));
         }
     }
@@ -245,8 +249,9 @@ pub fn documents_dirs(env: &dyn HostEnv) -> Vec<(PathBuf, Origin)> {
 /// Every place Steam may be installed, in precedence order, existing or not.
 #[must_use]
 pub fn steam_roots(env: &dyn HostEnv) -> Vec<(PathBuf, Origin)> {
+    let native = |s: String| native_separators(PathBuf::from(s));
     let mut out: Vec<(PathBuf, Origin)> =
-        env.var("SMD_STEAM_DIR").map(|d| (PathBuf::from(d), Origin::Env)).into_iter().collect();
+        env.var("SMD_STEAM_DIR").map(|d| (native(d), Origin::Env)).into_iter().collect();
     match env.os() {
         Os::Windows => {
             let reg = [
@@ -255,9 +260,9 @@ pub fn steam_roots(env: &dyn HostEnv) -> Vec<(PathBuf, Origin)> {
             ];
             for (key, name) in reg {
                 let found = registry_value(env, key, name);
-                out.extend(found.map(|p| (PathBuf::from(p), Origin::Registry)));
+                out.extend(found.map(|p| (native(p), Origin::Registry)));
             }
-            let pf = env.var("ProgramFiles(x86)").map(|p| PathBuf::from(p).join("Steam"));
+            let pf = env.var("ProgramFiles(x86)").map(|p| native(p).join("Steam"));
             out.extend(pf.map(|p| (p, Origin::Default)));
         }
         _ => {
@@ -342,6 +347,20 @@ mod tests {
         l.vars.insert("HOME".into(), "/h".into());
         let got: Vec<_> = steam_roots(&l).into_iter().map(|(p, _)| p).collect();
         assert_eq!(got, [PathBuf::from("/h/.steam/steam"), PathBuf::from("/h/.local/share/Steam")]);
+    }
+
+    /// Steam writes `SteamPath` as `d:/steam`; on Windows it comes back with `\\` only, its
+    /// case kept.
+    #[test]
+    #[cfg(windows)]
+    fn a_windows_host_spells_registry_paths_natively() {
+        let mut e = MapEnv::new(Os::Windows);
+        e.registry.push(reg(r"HKCU\Software\Valve\Steam", "SteamPath", "d:/steam"));
+        let k = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders";
+        e.registry.push(reg(k, "Personal", "C:/Users/a/OneDrive/Documents"));
+        let text = |p: &PathBuf| p.display().to_string();
+        assert_eq!(text(&steam_roots(&e)[0].0), r"d:\steam");
+        assert_eq!(text(&documents_dirs(&e)[0].0), r"C:\Users\a\OneDrive\Documents");
     }
 
     #[test]

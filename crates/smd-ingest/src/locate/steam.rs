@@ -34,7 +34,7 @@ impl Run<'_> {
             push_unique(&mut libs, root.clone());
             for rel in self.profile.locations().steam_library_index.clone() {
                 for lib in self.library_index(&root.join(rel)) {
-                    let lib = PathBuf::from(lib);
+                    let lib = smd_fs::native_separators(PathBuf::from(lib));
                     if self.try_dir("steam_library", lib.clone(), Origin::Steam) {
                         push_unique(&mut libs, lib);
                     }

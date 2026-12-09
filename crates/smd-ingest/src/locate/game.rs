@@ -66,8 +66,9 @@ impl Run<'_> {
     fn steam_game(&mut self, libs: &[PathBuf]) -> Option<PathBuf> {
         let template = self.profile.locations().install.clone();
         for lib in libs {
-            let named =
-                self.manifest_install_dir(lib).map(|d| lib.join("steamapps/common").join(d));
+            let named = self
+                .manifest_install_dir(lib)
+                .map(|d| lib.join("steamapps").join("common").join(d));
             let path = named.or_else(|| self.expand_path(template.as_deref()?, None, Some(lib)));
             if let Some(p) = path {
                 if self.try_dir("game_dir", p.clone(), Origin::Steam) {
@@ -118,7 +119,7 @@ impl Run<'_> {
                 let Some(loc) = at.into_iter().map(|v| v.data).find(|d| !d.is_empty()) else {
                     continue;
                 };
-                let path = PathBuf::from(loc);
+                let path = smd_fs::native_separators(PathBuf::from(loc));
                 let ok = self.has_game(&path);
                 self.record("game_dir", path.clone(), Origin::Registry, ok);
                 if ok {
@@ -139,7 +140,7 @@ impl Run<'_> {
             self.diags.push(IngestDiagnostic::warn(codes::LOCATE_DRIVE_SLOW, &subject, why));
         }
         for drive in drives.roots {
-            let path = drive.join(&rel);
+            let path = smd_fs::native_separators(drive.join(&rel));
             let ok = self.has_game(&path);
             self.record("game_dir", path.clone(), Origin::Default, ok);
             if ok {
